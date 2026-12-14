@@ -1,0 +1,63 @@
+---
+import { projects } from "../lib/site";
+import { getPosts, isoDate, postUrl } from "../lib/posts";
+const posts = await getPosts();
+const items = [
+  { name: "Siyeon Son", info: "손시연", href: "/" },
+  { name: "Projects", info: "프로젝트", href: "/#projects" },
+  ...projects.map((p) => ({ name: p.name, info: p.description, href: "/#" + p.id })),
+  { name: "Blog", info: "전체 글", href: "/blog/" },
+  ...posts.map((p) => ({ name: p.data.title, info: isoDate(p).replaceAll("-", "."), href: postUrl(p) })),
+];
+---
+
+<dialog aria-label="검색" id="search-dialog">
+  <div class="action">
+    <svg>
+      <use href="#search" />
+    </svg>
+    <input type="search" placeholder="프로젝트, 글 제목 검색" aria-label="검색어" autofocus />
+    <button class="close" aria-label="닫기">
+      <svg viewBox="0 0 24 24">
+        <path d="M5 5L19 19M5 19L19 5" />
+      </svg>
+    </button>
+  </div>
+  <div class="results">
+    {items.map((item) => (
+      <a href={item.href}>
+        {item.name}
+        {item.info && <small>{item.info}</small>}
+      </a>
+    ))}
+    <p hidden role="status">
+      일치하는 항목이 없습니다.
+    </p>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#search-dialog")!;
+  const input = dialog.querySelector("input")!;
+  const entries = [...dialog.querySelectorAll("a")];
+  function search() {
+    const query = input.value.trim().normalize().toLowerCase();
+    for (const entry of entries)
+      entry.hidden = !entry.textContent?.normalize().toLowerCase().includes(query);
+    dialog.querySelector("p")!.hidden = entries.some((el) => !el.hidden);
+    dialog.querySelector(".results")!.scrollTop = 0;
+  }
+  document.querySelector("#openSearch")!.addEventListener("click", () => {
+    input.value = "";
+    search();
+    dialog.showModal();
+    input.focus();
+  });
+  input.addEventListener("input", search);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) entries.find((el) => !el.hidden)?.click();
+  });
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog || (e.target instanceof Element && e.target.closest("a, .close")))
+      dialog.close();
+  });
+</script>

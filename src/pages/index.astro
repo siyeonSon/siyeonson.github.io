@@ -1,0 +1,98 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/profile.jpg";
+import Layout from "../layouts/Layout.astro";
+import PostRow from "../components/PostRow.astro";
+import { getPosts } from "../lib/posts";
+import { projects, contacts } from "../lib/site";
+
+const recent = (await getPosts()).slice(0, 3);
+---
+
+<Layout title="Siyeon Son">
+  <div class="profile">
+    <Image
+      class="photo"
+      src={portrait}
+      widths={[176, 352, 528]}
+      sizes="(max-width:700px) 96px, 176px"
+      width={352}
+      height={469}
+      alt="손시연"
+      loading="eager"
+    />
+    <div class="heading">
+      <div class="titlerow">
+        <h1>Siyeon Son</h1>
+        <span class="kr">손시연</span>
+      </div>
+      <div class="role">Product Engineer</div>
+    </div>
+    <div class="contact">
+      <div class="social">
+        {contacts.map((c) => (
+          <a href={c.href}>
+            <svg>
+              <use href={"#" + c.icon} />
+            </svg>
+            {c.label}
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="bio">
+      <div class="aff">
+        <a href="#projects">Quantit</a>
+        <span class="period">2025.04 – 2026.11</span>
+        <br />
+        숭실대학교 소프트웨어학부<span class="period">2020.03 – 2026.02</span>
+      </div>
+      <p class="desc">
+        퀀팃에서 퀀트 모델러를 위한 투자 전략 연구 플랫폼을 개발했습니다.<br />
+        모델러와 함께 필요한 기능을 정의하고 기획부터 개발, 운영까지 맡았습니다.
+      </p>
+      <div class="label">Interests</div>
+      <ul class="topics">
+        <li>Backend Engineering</li>
+        <li>AI Agents</li>
+        <li>Data Infrastructure</li>
+        <li>Developer Tools</li>
+      </ul>
+    </div>
+  </div>
+
+  <section id="projects">
+    <div class="head">
+      <h2>Projects</h2>
+    </div>
+    {projects.map((p) => (
+      <div class="timeline" id={p.id}>
+        <span class="period">
+          {p.organization && <span class="project-organization">{p.organization}</span>}
+          {p.period}
+        </span>
+        <div>
+          <b>
+            {p.url ? (
+              <a class="under" href={p.url}>
+                {p.name}
+              </a>
+            ) : (
+              p.name
+            )}
+          </b>
+          {p.summary && <span class="project-summary">{p.summary}</span>}
+          <p>{p.description}</p>
+        </div>
+      </div>
+    ))}
+  </section>
+  <section id="recent">
+    <div class="head">
+      <h2>Recent Blog Posts</h2>
+      <a href="/blog/">All posts →</a>
+    </div>
+    {recent.map((post) => <PostRow post={post} showYear />)}
+    {!recent.length && <p class="empty">아직 발행한 글이 없습니다.</p>}
+  </section>
+</Layout>

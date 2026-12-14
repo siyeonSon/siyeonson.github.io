@@ -1,0 +1,45 @@
+---
+import { render } from "astro:content";
+import { getPosts, isoDate, type Post } from "../../lib/posts";
+import Layout from "../../layouts/Layout.astro";
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
+const date = isoDate(post);
+---
+
+<Layout title={post.data.title} description={post.data.description} article>
+  <article>
+    <a class="back" href="/blog/">
+      ← Blog
+    </a>
+    <h1>{post.data.title}</h1>
+    <div class="byline">
+      <time datetime={date}>{date.replaceAll("-", ".")}</time>
+    </div>
+    {sections.length > 2 && !sections.some((section) => section.text === "목차") && (
+      <details class="toc">
+        <summary>목차</summary>
+        <ol>
+          {sections.map((h) => (
+            <li>
+              <a href={"#" + h.slug}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    <a href="/blog/" class="back">
+      ← 전체 글 보기
+    </a>
+  </article>
+</Layout>

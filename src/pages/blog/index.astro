@@ -1,0 +1,27 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts, isoDate } from "../../lib/posts";
+const posts = await getPosts();
+const years = [...new Set(posts.map((p) => isoDate(p).slice(0, 4)))];
+---
+
+<Layout title="Blog" description="손시연의 개발 블로그입니다. 발행한 글을 최신순으로 모았습니다.">
+  <p class="kicker">Archive</p>
+  <h1>Blog</h1>
+  <div id="archives">
+    {years.map((year) => (
+      <section class="years">
+        <h2>{year}</h2>
+        <div>
+          {posts
+            .filter((p) => isoDate(p).startsWith(year))
+            .map((post) => (
+              <PostRow post={post} />
+            ))}
+        </div>
+      </section>
+    ))}
+    {posts.length === 0 && <p class="empty">아직 발행한 글이 없습니다.</p>}
+  </div>
+</Layout>

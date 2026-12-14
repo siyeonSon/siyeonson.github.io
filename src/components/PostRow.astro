@@ -1,0 +1,14 @@
+---
+import { postUrl, isoDate, type Post } from "../lib/posts";
+interface Props {
+  post: Post;
+  showYear?: boolean;
+}
+const { post, showYear } = Astro.props;
+const date = isoDate(post);
+---
+
+<a class="post" href={postUrl(post)}>
+  <time datetime={date}>{(showYear ? date : date.slice(5)).replaceAll("-", ".")}</time>
+  <span>{post.data.title}</span>
+</a>
